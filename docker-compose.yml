@@ -1,0 +1,93 @@
+version: "3.9"
+
+services:
+  etcd:
+    image: quay.io/coreos/etcd:latest
+    environment:
+      ETCD_NAME: etcd
+      ETCD_DATA_DIR: /etcd-data
+      ETCD_LISTEN_CLIENT_URLS: http://0.0.0.0:2379
+      ETCD_ADVERTISE_CLIENT_URLS: http://etcd:2379
+    ports:
+      - "2379:2379"
+    networks:
+      - patroni-net
+
+  patroni1:
+    image: registry.opensource.zalan.do/acid/patroni:latest
+    environment:
+      PATRONI_NAME: node1
+      PATRONI_SCOPE: pgcluster
+      PATRONI_ETCD_HOSTS: etcd:2379
+      PATRONI_POSTGRESQL_DATA_DIR: /var/lib/postgresql/data
+      PATRONI_POSTGRESQL_LISTEN: 0.0.0.0:5432
+      PATRONI_REPLICATION_USERNAME: replicator
+      PATRONI_REPLICATION_PASSWORD: replpass
+      PATRONI_SUPERUSER_USERNAME: postgres
+      PATRONI_SUPERUSER_PASSWORD: pgpass
+      PATRONI_SYNCHRONOUS_MODE: "true"
+      PATRONI_SYNCHRONOUS_MODE_STRICT: "true"
+      PATRONI_POSTGRESQL_PARAMETERS: |
+        synchronous_commit = on
+        synchronous_standby_names = 'ANY 2 (*)'
+    volumes:
+      - patroni1:/var/lib/postgresql/data
+    networks:
+      - patroni-net
+    ports:
+      - "5433:5432"
+
+  patroni2:
+    image: registry.opensource.zalan.do/acid/patroni:latest
+    environment:
+      PATRONI_NAME: node2
+      PATRONI_SCOPE: pgcluster
+      PATRONI_ETCD_HOSTS: etcd:2379
+      PATRONI_POSTGRESQL_DATA_DIR: /var/lib/postgresql/data
+      PATRONI_POSTGRESQL_LISTEN: 0.0.0.0:5432
+      PATRONI_REPLICATION_USERNAME: replicator
+      PATRONI_REPLICATION_PASSWORD: replpass
+      PATRONI_SUPERUSER_USERNAME: postgres
+      PATRONI_SUPERUSER_PASSWORD: pgpass
+    volumes:
+      - patroni2:/var/lib/postgresql/data
+    networks:
+      - patroni-net
+    ports:
+      - "5434:5432"
+
+  patroni3:
+    image: registry.opensource.zalan.do/acid/patroni:latest
+    environment:
+      PATRONI_NAME: node3
+      PATRONI_SCOPE: pgcluster
+      PATRONI_ETCD_HOSTS: etcd:2379
+      PATRONI_POSTGRESQL_DATA_DIR: /var/lib/postgresql/data
+      PATRONI_POSTGRESQL_LISTEN: 0.0.0.0:5432
+      PATRONI_REPLICATION_USERNAME: replicator
+      PATRONI_REPLICATION_PASSWORD: replpass
+      PATRONI_SUPERUSER_USERNAME: postgres
+      PATRONI_SUPERUSER_PASSWORD: pgpass
+    volumes:
+      - patroni3:/var/lib/postgresql/data
+    networks:
+      - patroni-net
+    ports:
+      - "5435:5432"
+
+  haproxy:
+    image: haproxy:latest
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg
+    networks:
+      - patroni-net
+
+volumes:
+  patroni1:
+  patroni2:
+  patroni3:
+
+networks:
+  patroni-net:

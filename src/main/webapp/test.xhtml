@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+<h:head>
+    <title>Тест</title>
+</h:head>
+<h:body>
+    <h1>Простой тест</h1>
+
+    <h:form>
+        <h:commandButton value="Тест точки (1,1,1)" action="#{pointCheckBean.setX(1.0)}">
+            <f:ajax execute="@this" render="output1"/>
+        </h:commandButton>
+
+        <h:commandButton value="Тест точки (2,2,2)" action="#{pointCheckBean.setX(2.0)}">
+            <f:ajax execute="@this" render="output1"/>
+        </h:commandButton>
+
+        <h:commandButton value="Проверить текущую точку" action="#{pointCheckBean.checkPoint}">
+            <f:ajax execute="@form" render="output2 messages"/>
+        </h:commandButton>
+    </h:form>
+
+    <h:outputText id="output1" value="Текущий X: #{pointCheckBean.x}"/>
+    <br/>
+    <h:outputText id="output2" value="Результаты: #{resultsBean.results.size()}"/>
+
+    <h:messages id="messages"/>
+</h:body>
+</html>

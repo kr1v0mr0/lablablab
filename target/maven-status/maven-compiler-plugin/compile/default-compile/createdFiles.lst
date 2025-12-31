@@ -1,0 +1,6 @@
+org\example\lab\managedbeans\ClockBean.class
+org\example\lab\entities\PointResult.class
+org\example\lab\managedbeans\PointCheckBean.class
+org\example\lab\managedbeans\ResultsBean.class
+org\example\lab\dao\PointResultDAO.class
+org\example\lab\managedbeans\StartPageBean.class

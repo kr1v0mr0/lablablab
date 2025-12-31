@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+<h:head>
+    <title>Проверка попадания точки в область - Основная страница</title>
+    <h:outputStylesheet name="css/style.css"/>
+
+    <style>
+        .results-container {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+        }
+
+        .results-table th {
+            position: sticky;
+            top: 0;
+            background: #f8f9fa;
+            z-index: 10;
+            box-shadow: 0 1px 0 #ddd;
+        }
+
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .results-header {
+            margin-bottom: 10px;
+        }
+
+        #coordinate-plane {
+            cursor: url('#{resource['images/catcat.png']}') 16 16, auto;
+        }
+
+        .cat-cursor {
+            cursor: url('#{resource['images/catcat.png']}') 16 16, auto !important;
+        }
+
+        .hit { color: green; font-weight: bold; }
+        .miss { color: red; font-weight: bold; }
+
+        /* ТВОИ СТИЛИ */
+        .main-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-text h1 {
+            margin: 0 0 10px 0;
+            font-size: 24px;
+        }
+
+        .header-text h2 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: normal;
+        }
+
+        .header-navigation {
+            margin-top: 10px;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .header-image {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .left-column {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .right-column {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-header, .results-header {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .form-header h3, .results-header h3 {
+            margin: 0;
+            color: #333;
+        }
+
+        .input-field {
+            margin: 15px 0;
+        }
+
+        .input-field label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .x-buttons-container {
+            margin: 10px 0;
+        }
+
+        .x-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+        }
+
+        .x-button {
+            padding: 10px;
+            border: 1px solid #ddd;
+            background: #f8f9fa;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+
+        .x-button:hover {
+            background: #e9ecef;
+        }
+
+        .submit-button {
+            background: #28a745;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+
+        .submit-button:hover {
+            background: #218838;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .description {
+            margin-top: 20px;
+        }
+
+        .canvas-container {
+            text-align: center;
+            margin: 15px 0;
+            padding: 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+        }
+
+        .status-bar {
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 20px;
+            text-align: center;
+            color: #6c757d;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .results-table th, .results-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .current-value {
+            font-weight: bold;
+            color: #007bff;
+            margin: 5px 0;
+            text-align: center;
+            display: block;
+        }
+    </style>
+</h:head>
+<h:body>
+    <div class="main-wrapper">
+        <header>
+            <div class="header-container">
+                <div class="header-text">
+                    <h1>Проверка точки в область</h1>
+                    <h2>Студент: Крылова Мария Дмитриевна | Группа: P3209 | Вариант: 77123</h2>
+                    <div class="header-navigation">
+                        <h:link outcome="index" value="Вернуться к часам" styleClass="nav-link"/>
+                    </div>
+                </div>
+                <h:graphicImage name="images/picturekoza.png" styleClass="header-image"/>
+            </div>
+        </header>
+
+        <h:messages globalOnly="false" style="margin: 10px;" id="messages"/>
+
+        <div class="container">
+            <div class="left-column">
+                <div class="form-header">
+                    <h3>Ввод параметров</h3>
+                </div>
+
+                <h:form id="pointForm">
+                    <!-- Скрытые поля для последней точки -->
+                    <h:inputHidden id="lastX" value="#{pointCheckBean.lastX}"/>
+                    <h:inputHidden id="lastY" value="#{pointCheckBean.lastY}"/>
+                    <h:inputHidden id="lastR" value="#{pointCheckBean.lastR}"/>
+                    <h:inputHidden id="lastHit" value="#{pointCheckBean.lastHit}"/>
+                    <h:inputHidden id="x" value="#{pointCheckBean.x}"/>
+
+                    <div class="input-field">
+                        <label>Координата X:</label>
+                        <div class="x-buttons-container">
+                            <div class="x-buttons">
+                                <h:commandButton value="-2" action="#{pointCheckBean.setX(-2.0)}" styleClass="x-button">
+                                    <f:ajax execute="@this" render="xDisplay x"/>
+                                </h:commandButton>
+                                <h:commandButton value="-1.5" action="#{pointCheckBean.setX(-1.5)}" styleClass="x-button">
+                                    <f:ajax execute="@this" render="xDisplay x"/>
+                                </h:commandButton>
+                                <h:commandButton value="-1" action="#{pointCheckBean.setX(-1.0)}" styleClass="x-button">
+                                    <f:ajax execute="@this" render="xDisplay x"/>
+                                </h:commandButton>
+                                <h:commandButton value="-0.5" action="#{pointCheckBean.setX(-0.5)}" styleClass="x-button">
+                                    <f:ajax execute="@this" render="xDisplay x"/>
+                                </h:commandButton>
+                                <h:commandButton value="0" action="#{pointCheckBean.setX(0.0)}" styleClass="x-button">
+                                    <f:ajax execute="@this" render="xDisplay x"/>
+                                </h:commandButton>
+                                <h:commandButton value="0.5" action="#{pointCheckBean.setX(0.5)}" styleClass="x-button">
+                                    <f:ajax execute="@this" render="xDisplay x"/>
+                                </h:commandButton>
+                                <h:commandButton value="1" action="#{pointCheckBean.setX(1.0)}" styleClass="x-button">
+                                    <f:ajax execute="@this" render="xDisplay x"/>
+                                </h:commandButton>
+                                <h:commandButton value="1.5" action="#{pointCheckBean.setX(1.5)}" styleClass="x-button">
+                                    <f:ajax execute="@this" render="xDisplay x"/>
+                                </h:commandButton>
+                                <h:commandButton value="2" action="#{pointCheckBean.setX(2.0)}" styleClass="x-button">
+                                    <f:ajax execute="@this" render="xDisplay x"/>
+                                </h:commandButton>
+                            </div>
+                        </div>
+                        <h:outputText id="xDisplay" value="Выбрано X: #{pointCheckBean.x}" styleClass="current-value"/>
+                    </div>
+
+                    <div class="input-field">
+                        <label for="y">Координата Y [-3 до 3]:</label>
+                        <h:inputText id="y" value="#{pointCheckBean.y}" required="true"
+                                     requiredMessage="Y обязателен"
+                                     validatorMessage="Y должен быть числом от -3 до 3">
+                            <f:validateDoubleRange minimum="-3" maximum="3"/>
+                        </h:inputText>
+                        <h:message for="y" styleClass="error-message"/>
+                    </div>
+
+                    <div class="input-field">
+                        <label for="r">Радиус R:</label>
+                        <h:selectOneMenu id="r" value="#{pointCheckBean.r}">
+                            <f:selectItem itemValue="1" itemLabel="1"/>
+                            <f:selectItem itemValue="2" itemLabel="2"/>
+                            <f:selectItem itemValue="3" itemLabel="3"/>
+                            <f:selectItem itemValue="4" itemLabel="4"/>
+                            <f:selectItem itemValue="5" itemLabel="5"/>
+                        </h:selectOneMenu>
+                    </div>
+
+                    <h:commandButton value="Проверить попадание" action="#{pointCheckBean.checkPoint}"
+                                     styleClass="submit-button">
+                        <f:ajax execute="pointForm"
+                                render="resultsTable messages lastX lastY lastR lastHit"
+                                onevent="handleAjaxEvent"/>
+                    </h:commandButton>
+                </h:form>
+
+                <div class="description">
+                    <h3>Заданная область</h3>
+                    <div class="canvas-container">
+                        <h:panelGroup id="graphWrapper">
+                            <canvas id="coordinate-plane" width="400" height="400" class="cat-cursor"></canvas>
+                        </h:panelGroup>
+                        <p style="color: #666; margin-top: 10px;">Кликните на графике для выбора точки</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-column">
+                <div class="results-header">
+                    <h3>История результатов</h3>
+                </div>
+                <div class="results-container">
+                    <h:dataTable id="resultsTable" value="#{pointCheckBean.results}" var="result"
+                                 styleClass="results-table">
+                        <h:column>
+                            <f:facet name="header">X</f:facet>
+                            #{result.x}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Y</f:facet>
+                            #{result.y}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">R</f:facet>
+                            #{result.r}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Результат</f:facet>
+                            <span class="#{result.hit ? 'hit' : 'miss'}">
+                                #{result.hit ? 'Попадание' : 'Промах'}
+                            </span>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Время запроса</f:facet>
+                            #{result.formattedTime}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Время выполнения</f:facet>
+                            #{result.scriptTime} мкс
+                        </h:column>
+                    </h:dataTable>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        //<![CDATA[
+        // Функция отрисовки графика
+        function drawCoordinatePlane() {
+            var canvas = document.getElementById("coordinate-plane");
+            if (!canvas) return;
+
+            var ctx = canvas.getContext("2d");
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Фон
+            ctx.fillStyle = '#D1D5C8';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            var centerX = canvas.width / 2;
+            var centerY = canvas.height / 2;
+            var scale = 30;
+
+            // Оси координат
+            ctx.strokeStyle = "#2A3E33";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, centerY);
+            ctx.lineTo(canvas.width, centerY);
+            ctx.moveTo(centerX, 0);
+            ctx.lineTo(centerX, canvas.height);
+            ctx.stroke();
+
+            // Стрелки осей
+            ctx.fillStyle = '#2A3E33';
+            ctx.beginPath();
+            ctx.moveTo(canvas.width - 10, centerY - 5);
+            ctx.lineTo(canvas.width, centerY);
+            ctx.lineTo(canvas.width - 10, centerY + 5);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(centerX - 5, 10);
+            ctx.lineTo(centerX, 0);
+            ctx.lineTo(centerX + 5, 10);
+            ctx.fill();
+
+            // Подписи осей
+            ctx.fillStyle = '#2A3E33';
+            ctx.font = '12px Arial';
+            ctx.fillText("x", canvas.width - 15, centerY - 10);
+            ctx.fillText("y", centerX + 10, 15);
+
+            // Разметка осей
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            for (var i = 1; i <= 6; i++) {
+                ctx.beginPath();
+                ctx.strokeStyle = "#2A3E33";
+                ctx.lineWidth = 1;
+                ctx.moveTo(centerX + i * scale, centerY - 5);
+                ctx.lineTo(centerX + i * scale, centerY + 5);
+                ctx.moveTo(centerX - i * scale, centerY - 5);
+                ctx.lineTo(centerX - i * scale, centerY + 5);
+
+                ctx.moveTo(centerX - 5, centerY - i * scale);
+                ctx.lineTo(centerX + 5, centerY - i * scale);
+                ctx.moveTo(centerX - 5, centerY + i * scale);
+                ctx.lineTo(centerX + 5, centerY + i * scale);
+                ctx.stroke();
+
+                ctx.fillText(i.toString(), centerX + i * scale, centerY + 15);
+                ctx.fillText((-i).toString(), centerX - i * scale, centerY + 15);
+                ctx.fillText(i.toString(), centerX - 15, centerY - i * scale);
+                ctx.fillText((-i).toString(), centerX - 15, centerY + i * scale);
+            }
+
+            // Получаем текущий радиус
+            var rSelect = document.getElementById('pointForm:r');
+            var currentR = rSelect ? parseFloat(rSelect.value) : 1;
+
+            // Области попадания
+            ctx.fillStyle = 'rgba(84, 107, 81, 0.5)';
+            ctx.strokeStyle = '#546B51';
+            ctx.lineWidth = 2;
+
+            // Прямоугольник во второй четверти
+            ctx.fillRect(centerX - (currentR/2) * scale, centerY - currentR * scale, (currentR/2) * scale, currentR * scale);
+
+            // Треугольник в третьей четверти
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(centerX + (currentR/2) * scale, centerY);
+            ctx.lineTo(centerX, centerY + currentR * scale);
+            ctx.closePath();
+            ctx.fill();
+
+            // Четверть круга в четвертой четверти
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, currentR * scale, Math.PI / 2, Math.PI, false);
+            ctx.lineTo(centerX, centerY);
+            ctx.closePath();
+            ctx.fill();
+        }
+        // Обработчик AJAX событий
+        function handleAjaxEvent(data) {
+            if (data.status === 'success') {
+                updateGraph();
+            }
+        }
+
+        function handleCanvasClick(event) {
+            console.log('Canvas clicked');
+
+            var canvas = document.getElementById('coordinate-plane');
+            if (!canvas) {
+                console.error('Canvas not found!');
+                return;
+            }
+
+            var rect = canvas.getBoundingClientRect();
+            var clickX = event.clientX - rect.left;
+            var clickY = event.clientY - rect.top;
+
+            console.log('Click coordinates:', clickX, clickY);
+
+            var centerX = canvas.width / 2;
+            var centerY = canvas.height / 2;
+            var scale = 30;
+
+            var mathX = (clickX - centerX) / scale;
+            var mathY = (centerY - clickY) / scale;
+
+            console.log('Math coordinates:', mathX, mathY);
+
+            var validX = [-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2];
+            var closestX = validX[0];
+            var minDiff = Math.abs(mathX - closestX);
+
+            for (var i = 0; i < validX.length; i++) {
+                var diff = Math.abs(mathX - validX[i]);
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    closestX = validX[i];
+                }
+            }
+
+            var finalY = mathY;
+            if (mathY < -3) finalY = -3;
+            if (mathY > 3) finalY = 3;
+            finalY = Math.round(finalY * 100) / 100;
+
+            console.log('Final coordinates - X:', closestX, 'Y:', finalY);
+
+            // Устанавливаем значения в форму
+            var xHidden = document.getElementById('pointForm:lastX');
+            var xDisplay = document.getElementById('pointForm:x');
+            var yField = document.getElementById('pointForm:y');
+            if (xDisplay && yField) {
+                xHidden.value = closestX;
+                xDisplay.value = closestX;
+                yField.value = finalY;
+
+                console.log('Fields set - X:', xHidden.value, 'Y:', yField.value);
+
+                // Нажимаем кнопку проверки
+                var checkButton = document.querySelector('[value="Проверить попадание"]');
+                if (checkButton) {
+                    console.log('Clicking check button');
+                    checkButton.click();
+                } else {
+                    console.error('Check button not found!');
+                }
+            } else {
+                console.error('Form fields not found!' + xDisplay + yField + xHidden);
+            }
+        }
+
+        // Функция отрисовки точки
+        function drawPoint() {
+            var lastX = document.querySelector('#pointForm\\:lastX').value;
+            var lastY = document.querySelector('#pointForm\\:lastY').value;
+            var lastR = document.querySelector('#pointForm\\:lastR').value;
+            var lastHit = document.querySelector('#pointForm\\:lastHit').value;
+
+            if (!lastX || !lastY || !lastR){
+
+                return;
+            }
+            console.log("NULL " + lastX + lastY + lastR);
+
+
+            var canvas = document.getElementById("coordinate-plane");
+            if (!canvas){
+                console.log("CANVAS NULL");
+                return;}
+
+            var ctx = canvas.getContext("2d");
+            var centerX = canvas.width / 2;
+            var centerY = canvas.height / 2;
+            var scale = 30;
+
+            var canvasX = centerX + parseFloat(lastX) * scale;
+            var canvasY = centerY - parseFloat(lastY) * scale;
+            var hit = (lastHit === 'true');
+
+            ctx.beginPath();
+            ctx.arc(canvasX, canvasY, 6, 0, 2 * Math.PI);
+            ctx.fillStyle = hit ? 'green' : 'red';
+            ctx.fill();
+            ctx.strokeStyle = hit ? 'darkgreen' : 'darkred';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        // Обработчик изменения радиуса
+        function updateGraph() {
+            console.log("Try to draw");
+            drawCoordinatePlane();
+            console.log("Try to draw point");
+
+            drawPoint();
+        }
+
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            drawCoordinatePlane();
+            setTimeout(drawPoint, 500);
+
+            var canvas = document.getElementById('coordinate-plane');
+            if (canvas) {
+                canvas.addEventListener('click', handleCanvasClick);
+            }
+
+            // Обновляем график при изменении радиуса
+            var rSelect = document.getElementById('pointForm:r');
+            if (rSelect) {
+                rSelect.addEventListener('change', updateGraph);
+            }
+        });
+
+        // Отрисовываем точку после AJAX-запросов
+        /*if (typeof jsf !== 'undefined' && jsf.ajax) {
+            jsf.ajax.addOnEvent(function(data) {
+                if (data.status === 'success') {
+                    console.log("HERE");
+                    updateGraph();
+                }
+            });
+        }*/
+        //]]>
+    </script>
+</h:body>
+</html>

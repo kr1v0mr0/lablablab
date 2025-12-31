@@ -1,0 +1,3 @@
+"points_app" "md593df8273a471e225dee892ca73711dfd"
+"postgres" "md515beab7edf3dbfd86fbe33deead7521b"
+
